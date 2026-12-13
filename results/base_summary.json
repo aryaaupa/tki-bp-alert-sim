@@ -1,0 +1,277 @@
+{
+ "truth": {
+  "event_pct": 28.922000000000004,
+  "severe_pct": 7.814,
+  "mean_readings_per_day": 2.4066059523809527,
+  "baseline_ok_pct": 98.774,
+  "onset_within_7d_pct": 97.12117248338436
+ },
+ "rules": {
+  "R1_single": {
+   "sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "delay_median": [
+    0.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    97.66812178025897,
+    0.09179180639243359
+   ],
+   "severe_sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "false_alerts_per_100_patient_months": [
+    121.23074754820212,
+    0.4382732404598835
+   ],
+   "patients_with_any_false_alert_pct": [
+    51.67900000000001,
+    0.14754999152829593
+   ],
+   "ppv_first_alert_pct": [
+    31.399658142058797,
+    0.16477352058111366
+   ],
+   "insufficient_patient_days_pct": [
+    21.21655388423837,
+    0.04372682154685465
+   ],
+   "onset_during_insufficient_pct": [
+    13.074598669539693,
+    0.3769261698870651
+   ]
+  },
+  "R2_daily": {
+   "sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "delay_median": [
+    0.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    98.09828417345315,
+    0.098226174257124
+   ],
+   "severe_sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "false_alerts_per_100_patient_months": [
+    126.84010308281736,
+    0.4192757156683867
+   ],
+   "patients_with_any_false_alert_pct": [
+    51.463,
+    0.13447676379211246
+   ],
+   "ppv_first_alert_pct": [
+    31.354919678550385,
+    0.15305857445968069
+   ],
+   "insufficient_patient_days_pct": [
+    21.21909180339382,
+    0.043000061878848174
+   ],
+   "onset_during_insufficient_pct": [
+    13.074598669539693,
+    0.3769261698870651
+   ]
+  },
+  "R3_3day": {
+   "sensitivity_pct": [
+    99.98612472534218,
+    0.006479549681473183
+   ],
+   "delay_median": [
+    1.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    94.39883460068674,
+    0.09934859749263057
+   ],
+   "severe_sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "false_alerts_per_100_patient_months": [
+    71.15887856902722,
+    0.2668321650492287
+   ],
+   "patients_with_any_false_alert_pct": [
+    33.156,
+    0.1728901385273324
+   ],
+   "ppv_first_alert_pct": [
+    44.79541916896797,
+    0.2772694746406875
+   ],
+   "insufficient_patient_days_pct": [
+    11.874475740674248,
+    0.03438601446105214
+   ],
+   "onset_during_insufficient_pct": [
+    7.720511045435471,
+    0.20502584902876028
+   ]
+  },
+  "R4_7day": {
+   "sensitivity_pct": [
+    99.68170102750092,
+    0.035417946460563794
+   ],
+   "delay_median": [
+    4.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    81.44064492883433,
+    0.16881869194794957
+   ],
+   "severe_sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "false_alerts_per_100_patient_months": [
+    34.520595259701985,
+    0.1952931364584746
+   ],
+   "patients_with_any_false_alert_pct": [
+    18.17,
+    0.08962421547773787
+   ],
+   "ppv_first_alert_pct": [
+    60.82761508257615,
+    0.21044512271173313
+   ],
+   "insufficient_patient_days_pct": [
+    17.201099874442615,
+    0.06596556297491887
+   ],
+   "onset_during_insufficient_pct": [
+    9.017805232087827,
+    0.2650162242056214
+   ]
+  },
+  "R5_personal": {
+   "sensitivity_pct": [
+    98.36715166679677,
+    0.09799805195939697
+   ],
+   "delay_median": [
+    2.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    86.22773545195396,
+    0.1545519619656872
+   ],
+   "severe_sensitivity_pct": [
+    99.01672442940404,
+    0.13918957006727567
+   ],
+   "false_alerts_per_100_patient_months": [
+    60.788431865690995,
+    0.23188460365023875
+   ],
+   "patients_with_any_false_alert_pct": [
+    30.467000000000002,
+    0.13291538661870528
+   ],
+   "ppv_first_alert_pct": [
+    47.12867930633233,
+    0.24623274069408602
+   ],
+   "insufficient_patient_days_pct": [
+    13.2491111901083,
+    0.0655292852768176
+   ],
+   "onset_during_insufficient_pct": [
+    8.45092170944182,
+    0.21750859487084298
+   ]
+  },
+  "R6_cusum": {
+   "sensitivity_pct": [
+    97.8828966535036,
+    0.12777949775552083
+   ],
+   "delay_median": [
+    2.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    86.59447438650515,
+    0.12223466237868702
+   ],
+   "severe_sensitivity_pct": [
+    99.01672442940404,
+    0.13918957006727567
+   ],
+   "false_alerts_per_100_patient_months": [
+    124.88980656555778,
+    0.5304042808946091
+   ],
+   "patients_with_any_false_alert_pct": [
+    41.656,
+    0.11641950008482257
+   ],
+   "ppv_first_alert_pct": [
+    38.82196817168534,
+    0.22324519537369536
+   ],
+   "insufficient_patient_days_pct": [
+    22.38574080481886,
+    0.06455056535188279
+   ],
+   "onset_during_insufficient_pct": [
+    13.846361661668386,
+    0.39722998273892957
+   ]
+  },
+  "R7_combined": {
+   "sensitivity_pct": [
+    99.19043179218151,
+    0.06863122047478418
+   ],
+   "delay_median": [
+    2.0,
+    0.0
+   ],
+   "detected_within_7d_pct": [
+    86.6977169923752,
+    0.1624708071499145
+   ],
+   "severe_sensitivity_pct": [
+    100.0,
+    0.0
+   ],
+   "false_alerts_per_100_patient_months": [
+    60.84239193052328,
+    0.22625449729471991
+   ],
+   "patients_with_any_false_alert_pct": [
+    30.525,
+    0.13450836405220312
+   ],
+   "ppv_first_alert_pct": [
+    47.28611674783499,
+    0.23961077091930225
+   ],
+   "insufficient_patient_days_pct": [
+    13.073600078080563,
+    0.07037378502475944
+   ],
+   "onset_during_insufficient_pct": [
+    8.45092170944182,
+    0.21750859487084298
+   ]
+  }
+ }
+}

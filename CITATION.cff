@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Home blood-pressure alert rules during VEGF-targeted TKI therapy: simulation code"
+authors:
+  - family-names: Upadhyay
+    given-names: Arya
+    affiliation: "The University of Texas at Austin"
+  - family-names: Tamez
+    given-names: Ana Laura
+    affiliation: "Johns Hopkins University"
+license: MIT
+repository-code: "https://github.com/aryaaupa/tki-bp-alert-sim"
