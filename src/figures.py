@@ -44,6 +44,8 @@ SC = [("base", "Base case"), ("rise_mean=6.0", "Mean rise 6 mmHg"), ("rise_mean=
       ("protocol=morning_only", "Morning duplicate only"), ("protocol=single_reading", "One reading per day"),
       ("day_sd=8.0", "Day-to-day SD 8 mmHg"), ("device_bias_sd=5.0", "Device bias SD 5 mmHg"),
       ("no_pretreatment_baseline", "No pre-treatment week"), ("no_abstention", "No minimum-data rule"),
+      ("schedule=4on2off_rise15", "Sunitinib 4/2 schedule, rise 15"), ("hold_prob=0.3", "Dose interruption 30\\%"),
+      ("treat_prob=1.0", "Treatment after every alert"),
       ("realistic_poor", "Combined poor engagement")]
 rows = []
 for k, lab in SC:
@@ -94,16 +96,20 @@ for r in RULES:
 ax.set_xlabel("False alerts per 100 patient-months"); ax.set_ylabel("Events detected within 7 days of onset (%)")
 ax.set_xlim(0, 145); fig.tight_layout(); save(fig, "Fig2")
 
-# ---- Fig 3: adherence and protocol ---------------------------------------------
+# ---- Fig 3: adherence ---------------------------------------------------------
+E = json.load(open(f"{ROOT}/results/extra.json"))
 fig, axs = plt.subplots(1, 2, figsize=(7.5, 2.9))
+sw = E["adherence_sweep"]; xa = [x["adherence"] for x in sw]
+for r in ["R1_single", "R3_3day", "R4_7day", "R7_combined"]:
+    axs[0].plot(xa, [x[r]["detected_within_7d_pct"] for x in sw], "-o", ms=2.5, color=COL[r], label=SHORT[r])
+axs[0].axhline(90, color="#888", lw=.6, ls=":")
 adh = [("adherence=0.45", .45), ("adherence=0.65", .65), ("base", .85), ("adherence=0.95", .95)]
-for r in ["R1_single", "R3_3day", "R4_7day", "R5_personal", "R7_combined"]:
-    axs[0].plot([a for _, a in adh], [S[k]["rules"][r]["sensitivity_pct"] for k, _ in adh], "-o", ms=3, color=COL[r], label=SHORT[r])
-    axs[1].plot([a for _, a in adh], [S[k]["rules"][r]["onset_during_insufficient_pct"] for k, _ in adh], "-o", ms=3, color=COL[r])
-axs[0].set_ylabel("Events detected by end of follow-up (%)"); axs[1].set_ylabel("Onset on a data-insufficient day (%)")
+for r in ["R1_single", "R3_3day", "R4_7day", "R7_combined"]:   # R5 coincides with R7 here
+    axs[1].plot([a for _, a in adh], [S[k]["rules"][r]["onset_during_insufficient_pct"] for k, _ in adh], "-o", ms=3, color=COL[r], label=SHORT[r])
+axs[0].set_ylabel("Events detected within 7 days (%)"); axs[1].set_ylabel("Onset on a data-insufficient day (%)")
 for ax, t_ in zip(axs, "AB"):
     ax.set_xlabel("Mean session adherence at start of therapy"); ax.set_title(t_, loc="left", fontweight="bold")
-axs[0].legend(frameon=False, fontsize=7); fig.tight_layout(); save(fig, "Fig3")
+axs[0].legend(frameon=False, fontsize=7); axs[1].legend(frameon=False, fontsize=7); fig.tight_layout(); save(fig, "Fig3")
 
 # ---- Fig 4: sensitivity-analysis heatmap (7-day detection) --------------------
 labs = [l.replace("\\%", "%") for _, l in SC]
@@ -120,4 +126,70 @@ for ax, A, cm, ttl in ((axs[0], Z, "Blues", "A  Detected within 7 days (%)"), (a
     ax.set_title(ttl, loc="left", fontsize=8)
 axs[0].set_yticks(range(len(labs))); axs[0].set_yticklabels(labs, fontsize=7)
 fig.tight_layout(); save(fig, "Fig4")
+# ---- Fig 5 and Table 4: operating curves (threshold-independent comparison) -----
+oc = E["operating_curves"]
+def frontier(L):
+    L = sorted(L, key=lambda x: x["false_alerts_per_100_patient_months"]); out = []; best = -1
+    for x in L:
+        if x["detected_within_7d_pct"] > best: best = x["detected_within_7d_pct"]; out.append(x)
+    return out
+fig, ax = plt.subplots(figsize=(5.2, 3.7))
+for r in ["R1_single", "R2_daily", "R3_3day", "R4_7day", "R5_personal", "R6_cusum"]:
+    L = frontier(oc[r]) if r == "R6_cusum" else sorted(oc[r], key=lambda x: x["false_alerts_per_100_patient_months"])
+    ax.plot([x["false_alerts_per_100_patient_months"] for x in L], [x["detected_within_7d_pct"] for x in L], "-", lw=1.3 if r == "R3_3day" else .9,
+            color=COL[r], label=SHORT[r] + (" (best of 84 settings)" if r == "R6_cusum" else ""))
+    b = summ[r] if r in summ else None
+    if b: ax.plot(b["false_alerts_per_100_patient_months"][0], b["detected_within_7d_pct"][0], "o", color=COL[r], mec="k", mew=.4, ms=4)
+ax.set_xlim(0, 150); ax.set_ylim(40, 100)
+ax.set_xlabel("False alerts per 100 patient-months"); ax.set_ylabel("Events detected within 7 days of onset (%)")
+ax.legend(frameon=False, fontsize=7, loc="lower right"); fig.tight_layout(); save(fig, "Fig5")
+def at(L, fa):
+    L = frontier(L); x = [a["false_alerts_per_100_patient_months"] for a in L]; y = [a["detected_within_7d_pct"] for a in L]
+    return float(np.interp(fa, x, y)) if x[0] <= fa <= x[-1] else None
+rows = []
+for fa in (20, 35, 50, 70, 100):
+    cells = [at(oc[r], fa) for r in ["R1_single", "R2_daily", "R3_3day", "R4_7day", "R5_personal", "R6_cusum"]]
+    rows.append(f"{fa} & " + " & ".join("--" if c is None else f"{c:.1f}" for c in cells) + " \\\\")
+open(f"{ROOT}/tables/table4.tex", "w").write("\n".join(rows) + "\n")
+
+# ---- Fig 6: probabilistic sensitivity analysis -----------------------------------
+P = E["psa"]
+g_ = lambda r, m: np.array([d[r][m] for d in P])
+d7, fa = "detected_within_7d_pct", "false_alerts_per_100_patient_months"
+fig, axs = plt.subplots(1, 2, figsize=(7.5, 3.0))
+axs[0].scatter(g_("R3_3day", fa) / g_("R1_single", fa), g_("R3_3day", d7) - g_("R1_single", d7), s=5, color=COL["R1_single"], label="R3 vs R1")
+axs[0].scatter(g_("R3_3day", fa) / g_("R4_7day", fa), g_("R3_3day", d7) - g_("R4_7day", d7), s=5, color=COL["R4_7day"], label="R3 vs R4")
+axs[0].axhline(0, color="k", lw=.5); axs[0].axvline(1, color="k", lw=.5)
+axs[0].set_xscale("log"); axs[0].set_xlabel("Ratio of false-alert rates (R3 / comparator)")
+from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator
+axs[0].xaxis.set_major_locator(FixedLocator([0.5, 1, 2, 3, 4])); axs[0].xaxis.set_major_formatter(FixedFormatter(["0.5", "1", "2", "3", "4"]))
+axs[0].xaxis.set_minor_locator(NullLocator())
+axs[0].set_ylabel("Difference in 7-day detection\n(R3 minus comparator, points)"); axs[0].legend(frameon=False, fontsize=7)
+keys = list(P[0]["inputs"]); X = np.array([[d["inputs"][k] for k in keys] for d in P])
+rk = lambda v: np.argsort(np.argsort(v))
+names = {"rise_mean": "Mean BP rise", "onset_median_days": "Onset time constant", "base_mean": "Baseline BP",
+         "day_sd": "Day-to-day variability", "device_bias_sd": "Device bias", "adherence": "Adherence",
+         "adherence_halflife_weeks": "Adherence half-life", "outage_start_prob": "Transmission outages",
+         "hold_prob": "Dose interruptions", "treat_prob": "Treatment after alerts"}
+c7 = [np.corrcoef(rk(X[:, i]), rk(g_("R3_3day", d7)))[0, 1] for i in range(len(keys))]
+cf = [np.corrcoef(rk(X[:, i]), rk(g_("R3_3day", fa)))[0, 1] for i in range(len(keys))]
+o = np.argsort(np.abs(c7))
+y = np.arange(len(keys))
+axs[1].barh(y + .2, np.array(c7)[o], .4, color=COL["R3_3day"], label="7-day detection")
+axs[1].barh(y - .2, np.array(cf)[o], .4, color="#d62728", label="False-alert rate")
+axs[1].set_yticks(y); axs[1].set_yticklabels([names[keys[i]] for i in o], fontsize=7); axs[1].axvline(0, color="k", lw=.5)
+axs[1].set_xlabel("Rank correlation with R3 outcome"); axs[1].legend(frameon=False, fontsize=7, loc="lower right")
+for ax, t_ in zip(axs, "AB"): ax.set_title(t_, loc="left", fontweight="bold")
+fig.tight_layout(); save(fig, "Fig6")
+psa = {"r3_7d_pct": np.percentile(g_("R3_3day", d7), [5, 50, 95]).tolist(),
+       "r3_minus_r1_7d": np.percentile(g_("R3_3day", d7) - g_("R1_single", d7), [5, 50, 95]).tolist(),
+       "r3_over_r1_fa": np.percentile(g_("R3_3day", fa) / g_("R1_single", fa), [5, 50, 95]).tolist(),
+       "r3_minus_r4_7d": np.percentile(g_("R3_3day", d7) - g_("R4_7day", d7), [5, 50, 95]).tolist(),
+       "r3_over_r4_fa": np.percentile(g_("R3_3day", fa) / g_("R4_7day", fa), [5, 50, 95]).tolist(),
+       "frac_r3_fa_below_r1": float((g_("R3_3day", fa) < g_("R1_single", fa)).mean()),
+       "frac_r3_7d_above_r4": float((g_("R3_3day", d7) > g_("R4_7day", d7)).mean()),
+       "frac_r3_7d_ge90": float((g_("R3_3day", d7) >= 90).mean()),
+       "event_pct": np.percentile([d["event_pct"] for d in P], [5, 50, 95]).tolist(),
+       "rankcorr_7d": dict(zip(keys, map(float, c7))), "rankcorr_fa": dict(zip(keys, map(float, cf)))}
+json.dump(psa, open(f"{ROOT}/results/psa_summary.json", "w"), indent=1)
 print("done")

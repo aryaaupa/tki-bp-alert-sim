@@ -58,53 +58,63 @@ Arya Upadhyay\textsuperscript{1*}, Ana Laura Tamez\textsuperscript{2}
 \end{flushleft}
 
 \section*{Abstract}
-Hypertension is the most common cardiovascular toxicity of vascular endothelial growth factor (VEGF)-targeted tyrosine kinase inhibitors (TKIs), and blood pressure can rise within a day of the first dose. Guidelines recommend frequent monitoring early in treatment but do not say which home readings should trigger contact with the care team, or what a monitoring system should do when too few readings arrive. We compared seven alert rules in a Monte Carlo simulation of 20,000 virtual patients per scenario, followed for a pre-treatment week and 84 days of therapy. The systolic rise (mean 10.8 mmHg, SD 8.2) and its early onset came from ambulatory monitoring of patients starting sorafenib; measurement error came from published home-monitoring data. The target event was a true home systolic pressure of at least 135 mmHg. In the base case, 28.9\% of patients had an event and 7.8\% reached 145 mmHg, close to meta-analytic incidences for sorafenib. Alerting on any single reading of 140 mmHg or more detected 97.7\% of events within 7 days but produced 121 false alerts per 100 patient-months, and 51.7\% of patients received at least one. A 3-day mean of at least 135 mmHg, computed only when four or more readings were available, detected 94.4\% within 7 days with 71 false alerts per 100 patient-months. A 7-day mean halved false alerts again but detected 81.4\% within 7 days, and 51\% when mean adherence was 45\%. Rules based on the patient's own baseline required a pre-treatment measurement week; without one they detected 64\% of events. With one reading per day, averaged rules with minimum-data requirements never alerted. Under poor engagement, 72--97\% of patient-days held too few readings for a decision. These results support a 3-day averaged rule with an explicit insufficient-data state and a pre-treatment baseline week for prospective testing.
+Hypertension is the most common cardiovascular toxicity of vascular endothelial growth factor (VEGF)-targeted tyrosine kinase inhibitors (TKIs), and blood pressure can rise within a day of the first dose. Guidelines do not say which home readings should trigger contact with the care team. We compared seven alert rules in a Monte Carlo simulation of virtual patients followed for a pre-treatment week and 84 days of therapy, with the systolic rise (mean 10.8 mmHg, SD 8.2) and its early onset taken from ambulatory monitoring of patients starting sorafenib. The target event was a true home systolic pressure of at least 135 mmHg. In the base case (20,000 patients), 28.9\% had an event, close to meta-analytic incidence for sorafenib. Alerting on any single reading of 140 mmHg or more detected 97.7\% of events within 7 days but produced 123 false alerts per 100 patient-months. A 3-day mean of at least 135 mmHg, requiring four or more readings, detected 94.7\% with 42\% fewer false alerts; a 7-day mean detected 81.7\%. When every rule's threshold was varied, the 3-day mean detected the most events at every false-alert rate from 20 to 100 per 100 patient-months, including against a tuned cumulative-sum rule. In 400 joint parameter draws, it had fewer false alerts than the single-reading rule and faster detection than the 7-day mean in every draw. Personal-baseline rules required a pre-treatment week. The 3-day mean needed about 60\% adherence to detect 90\% of events within a week, and with one reading per day averaged rules could not alert. If every alert led to treatment, 46\% of patients were treated without ever having an event under the single-reading rule, against 31\% under the 3-day mean. A 3-day averaged rule with an explicit insufficient-data state and a pre-treatment week suits prospective testing.
 
 \linenumbers
 
 \section*{Introduction}
-Inhibitors of the vascular endothelial growth factor (VEGF) signalling pathway are standard therapy for renal cell carcinoma, hepatocellular carcinoma, thyroid cancer and other solid tumours. Hypertension is their most frequent cardiovascular adverse effect. In meta-analyses of randomized trials, all-grade hypertension occurred in 23.4\% of patients treated with sorafenib~\cite{Wu2008}, 40.1\% with axitinib~\cite{Qi2013} and 50--70\% with lenvatinib~\cite{Wu2022,Shibutani2025}, and cabozantinib increased the risk more than five-fold~\cite{Zhang2016}. The rise is fast. With ambulatory monitoring in patients starting sorafenib, systolic pressure increased by 8.2 mmHg within the first 24 hours and by a mean of 10.8 mmHg by days 6--10~\cite{Maitland2009}. With sunitinib, the mean rise was about 15 mmHg after four weeks~\cite{Kappers2010}, and home monitoring has detected such rises early in treatment~\cite{Azizi2008}.
+Inhibitors of the vascular endothelial growth factor (VEGF) signalling pathway are standard therapy for renal cell carcinoma, hepatocellular carcinoma, thyroid cancer and other solid tumours. Hypertension is their most frequent cardiovascular adverse effect. In meta-analyses of clinical trials, all-grade hypertension occurred in 23.4\% of patients treated with sorafenib~\cite{Wu2008}, 40.1\% with axitinib~\cite{Qi2013} and 50--70\% with lenvatinib~\cite{Wu2022,Shibutani2025}, and cabozantinib increased the risk more than five-fold~\cite{Zhang2016}. The rise is fast. With ambulatory monitoring in patients starting sorafenib, systolic pressure increased by 8.2 mmHg within the first 24 hours and by a mean of 10.8 mmHg by days 6--10~\cite{Maitland2009}. With sunitinib, the mean rise was about 15 mmHg after four weeks~\cite{Kappers2010}, and home monitoring has detected such rises early in treatment~\cite{Azizi2008}.
 
 The National Cancer Institute Investigational Drug Steering Committee recommended active blood-pressure monitoring throughout treatment, more frequently during the first cycle, with a goal below 140/90 mmHg~\cite{Maitland2010}. The 2022 European Society of Cardiology cardio-oncology guideline also recommends regular blood-pressure monitoring during VEGF inhibitor therapy~\cite{Lyon2022}. Home monitoring is practical: protocols are well established~\cite{Stergiou2021}, validated devices are widely available~\cite{Stergiou2018}, and in general hypertension care self-monitoring with telemonitoring improves control~\cite{McManus2018}. What the guidance does not specify is the decision rule. A remote-monitoring program must decide which readings, or which summary of them, should prompt a call from the oncology or cardio-oncology team. A rule that reacts to single readings is fast but will alert on ordinary measurement noise. A rule that averages over a week is quieter but slower, and depends on patients taking enough readings. When readings stop arriving, the system must also decide whether silence means ``no problem'' or ``not enough data''.
 
-These trade-offs can be estimated before a clinical study by simulation, where the true blood pressure of every virtual patient is known. We therefore conducted a simulation study, designed and reported following the ADEMP framework (aims, data-generating mechanisms, estimands, methods, performance measures)~\cite{Morris2019}, to compare candidate home blood-pressure alert rules for patients starting a VEGF-targeted TKI. The aims were to quantify each rule's detection speed and false-alert burden, to measure how often a rule had too little data to make a decision, and to identify the assumptions to which these results were most sensitive.
+These trade-offs cannot be measured directly in patients, because true blood pressure is never observed without error. In a simulation the true pressure of every virtual patient is known, so detection delays and false alerts can be counted exactly, and the same patients can be monitored under every rule. Simulation is therefore the appropriate first step for choosing which rules a prospective study should test. We conducted a simulation study, designed and reported following the ADEMP framework (aims, data-generating mechanisms, estimands, methods, performance measures)~\cite{Morris2019}, to compare candidate home blood-pressure alert rules for patients starting a VEGF-targeted TKI. The aims were to quantify each rule's detection speed and false-alert burden, to compare rules independently of their thresholds, to measure how often a rule had too little data to decide, and to identify the assumptions to which these results were most sensitive.
 
 \section*{Materials and methods}
 \subsection*{Aims}
-The primary aim was to compare, for each alert rule, the proportion of TKI-associated hypertension events detected within 7 days of onset and the rate of false alerts. Secondary aims were to estimate detection of severe events, the positive predictive value of the first alert, the proportion of monitored patient-days on which a rule had insufficient data, and the sensitivity of these results to drug potency, onset kinetics, adherence, data loss, measurement protocol, variability and device error.
+The primary aim was to compare, for each alert rule, the proportion of TKI-associated hypertension events detected within 7 days of onset and the rate of false alerts. Secondary aims were to compare rules at matched false-alert rates, to estimate detection of severe events, the positive predictive value of the first alert and the proportion of monitored days with insufficient data, and to assess the robustness of the comparison to drug potency, onset kinetics, dosing schedule, the clinical response to alerts, adherence, data loss, measurement protocol, variability and device error.
 
 \subsection*{Data-generating mechanism}
 Each virtual patient was followed for a pre-treatment week (days $-7$ to $-1$) and 84 days of TKI therapy (days 0 to 83). Parameter values and their sources are listed in Table~\ref{tab1}.
 
 \textit{Baseline blood pressure.} Patients' true pre-treatment home systolic blood pressure (SBP) was drawn from a normal distribution (mean 118 mmHg, SD 10 mmHg) truncated below 135 mmHg, representing patients whose blood pressure is controlled before therapy, as recommended before starting a VEGF inhibitor~\cite{Maitland2010,Lyon2022}. The pre-truncation mean was chosen so that event incidence in the base case matched meta-analytic incidence for sorafenib (see Face validity); it was varied from 112 to 124 mmHg in sensitivity analyses.
 
-\textit{TKI-associated rise.} Each patient's plateau rise $\Delta_i$ was drawn from $N(10.8, 8.2^2)$ mmHg. The mean is the ambulatory systolic rise at days 6--10 of sorafenib, and the SD was derived from its 95\% confidence interval (8.6--13.0 mmHg, $n=54$)~\cite{Maitland2009}. Negative draws were allowed, representing patients whose pressure did not rise. The rise followed $\Delta_i\,[1-\exp(-(t+1)/\tau_i)]$ from day $t=0$, with a log-normal time constant $\tau_i$ (median 0.7 days, log-SD 1.0). The median was set so that about three-quarters of the rise occurs within the first day, matching the 8.2 of 10.8 mmHg observed within 24 hours~\cite{Maitland2009}. Slower onset (median 7 and 21 days) and mean rises of 6, 15 (sunitinib-like~\cite{Kappers2010}) and 20 mmHg were examined in sensitivity analyses.
+\textit{TKI-associated rise.} Each patient's plateau rise $\Delta_i$ was drawn from $N(10.8, 8.2^2)$ mmHg. The mean is the ambulatory systolic rise at days 6--10 of sorafenib, and the SD was derived from its 95\% confidence interval (8.6--13.0 mmHg, $n=54$)~\cite{Maitland2009}. Negative draws were allowed, representing patients whose pressure did not rise. The rise followed first-order kinetics driven by drug exposure: each day, the drug effect moved a fraction $1-\exp(-1/\tau_i)$ of the way toward $\Delta_i$ when the drug was taken and toward zero when it was not. The time constant $\tau_i$ was log-normal (median 0.7 days, log-SD 1.0), so that about three-quarters of the rise occurs within the first day, matching the 8.2 of 10.8 mmHg observed within 24 hours~\cite{Maitland2009}. Slower onset (median 7 and 21 days) and mean rises of 6, 15 (sunitinib-like~\cite{Kappers2010}) and 20 mmHg were examined in sensitivity analyses. The true pressure was evaluated at the start and end of each day; the morning session measured the start-of-day level, the evening session the end-of-day level, and the daily true SBP used to define events was their mean.
 
-\textit{Measurements.} The protocol followed the European Society of Hypertension recommendation of duplicate morning and evening readings~\cite{Stergiou2021}, giving up to four readings per day. Each reading equalled the patient's true SBP for that day (the value at the end of the day, a slightly optimistic choice for morning readings during the rise) plus a patient-level device bias, $N(0, 2.5^2)$; a day-level biological deviation, $N(0, 6^2)$; and a reading-level error, $N(0, 5^2)$. The resulting SD of a single reading around the true level was 8.2 mmHg, comparable to the median within-person day-to-day SD of home SBP (8.0 mmHg) in a Japanese general-population cohort~\cite{Satoh2015}. The device-bias SD keeps almost all devices within the $\pm$5 mmHg mean-error criterion of the universal validation standard~\cite{Stergiou2018}.
+\textit{Dosing schedule and interruptions.} The base case assumed continuous daily dosing. Sensitivity analyses used the sunitinib schedule of 4 weeks on treatment and 2 weeks off~\cite{Motzer2007}, with a 15-mmHg mean rise, and unplanned 7-day dose interruptions starting at a random day between days 14 and 76 in 30\% of patients.
 
-\textit{Adherence and data loss.} Each patient had a probability of completing a scheduled session drawn from a beta distribution with mean 0.85 and concentration 10, which decayed with a half-life of 16 weeks from the start of therapy. Independently, a 5-day transmission outage began on any day with probability 0.02, during which no readings arrived. No source specific to patients receiving TKIs was found for these parameters, so they were varied widely: mean adherence 0.45--0.95, half-life 6 weeks to no decay, and outage probability 0--0.05. Missing readings were missing at random with respect to blood pressure.
+\textit{Clinical response to alerts.} In the base case alerts did not change blood pressure. In sensitivity analyses, the first alert from a rule led to antihypertensive treatment with probability 0.5 or 1, lowering SBP from 3 days after the alert by $N(9.1, 3^2)$ mmHg, the placebo-adjusted effect of one drug at standard dose~\cite{Law2003}. Treatment could follow a false alert, in which case it could prevent a later event; this was evaluated separately for each rule.
+
+\textit{Measurements.} The protocol followed the European Society of Hypertension recommendation of duplicate morning and evening readings~\cite{Stergiou2021}, giving up to four readings per day. Each reading equalled the true level plus a patient-level device bias, $N(0, 2.5^2)$; a day-level biological deviation, $N(0, 6^2)$; and a reading-level error, $N(0, 5^2)$. The resulting SD of a single reading around the true level was 8.2 mmHg, comparable to the median within-person day-to-day SD of home SBP (8.0 mmHg) in a Japanese general-population cohort~\cite{Satoh2015}. The device-bias SD keeps almost all devices within the $\pm$5 mmHg mean-error criterion of the universal validation standard~\cite{Stergiou2018}.
+
+\textit{Adherence and data loss.} Each patient had a probability of completing a scheduled session drawn from a beta distribution with mean 0.85 and concentration 10, which decayed with a half-life of 16 weeks from the start of therapy. Independently, a 5-day transmission outage began on any day with probability 0.02, during which no readings arrived. We found no published estimate of home blood-pressure measurement adherence in patients receiving TKIs. Rather than rely on a single assumed value, we therefore varied adherence across its plausible range (mean 0.30--0.95; half-life 6 weeks to no decay; outage probability 0--0.05), estimated the adherence needed for each rule to reach a target detection rate, and included these parameters in the probabilistic sensitivity analysis. Missing readings were missing at random with respect to blood pressure.
 
 \subsection*{Estimands}
-The target event was \emph{TKI-associated hypertension}: the first day on therapy on which the patient's true SBP was at least 135 mmHg. This is the home-measurement equivalent of an office pressure of 140 mmHg~\cite{Whelton2018,Stergiou2021}, the threshold for Common Terminology Criteria for Adverse Events (CTCAE) v5.0 grade 2 hypertension~\cite{CTCAE5} and the treatment goal recommended for VEGF inhibitor therapy~\cite{Maitland2010}. A \emph{severe event} was true SBP of at least 145 mmHg, corresponding to an office pressure of about 160 mmHg~\cite{Whelton2018} (the CTCAE grade 3 threshold~\cite{CTCAE5}). Because all patients started below 135 mmHg, every event represents a rise on treatment.
+The target event was \emph{TKI-associated hypertension}: the first day on therapy on which the patient's daily true SBP was at least 135 mmHg. This is the home-measurement equivalent of an office pressure of 140 mmHg~\cite{Whelton2018,Stergiou2021}, the threshold for Common Terminology Criteria for Adverse Events (CTCAE) v5.0 grade 2 hypertension~\cite{CTCAE5} and the treatment goal recommended for VEGF inhibitor therapy~\cite{Maitland2010}. A \emph{severe event} was true SBP of at least 145 mmHg, corresponding to an office pressure of about 160 mmHg~\cite{Whelton2018} (the CTCAE grade 3 threshold~\cite{CTCAE5}). Because all patients started below 135 mmHg, every event represents a rise on treatment.
 
 \subsection*{Alert rules}
-Seven rules were evaluated each day on all readings received up to that day (Table~\ref{tab1}):
+Seven rules were evaluated each day on all readings received up to that day:
 \begin{itemize}
 \item R1, single reading: any reading $\geq$140 mmHg.
 \item R2, daily mean: mean of the day's readings $\geq$135 mmHg.
 \item R3, 3-day mean: mean of all readings in the last 3 days $\geq$135 mmHg, if at least 4 readings were available.
 \item R4, 7-day mean: mean of all readings in the last 7 days $\geq$135 mmHg, if at least 12 readings were available.
 \item R5, personal baseline: as R3, and in addition at least 10 mmHg above the patient's own pre-treatment mean (which required at least 6 readings in the pre-treatment week).
-\item R6, CUSUM: a one-sided cumulative-sum statistic~\cite{Page1954} of daily means above the patient's own pre-treatment mean, with reference value 5 mmHg (half of a 10-mmHg shift) and decision limit 20 mmHg, required together with a 3-day mean of at least 130 mmHg.
+\item R6, CUSUM: a one-sided cumulative-sum statistic~\cite{Page1954} of daily means above the patient's own pre-treatment mean, with reference value $k=5$ mmHg (half of a 10-mmHg shift) and decision limit $h=20$ mmHg, required together with a 3-day mean of at least 130 mmHg.
 \item R7, combined: R5, or any single reading $\geq$160 mmHg as a safety net.
 \end{itemize}
 When a rule's data requirement was not met, it returned ``insufficient data'' rather than ``no alert''. A data-gap notification was counted after three consecutive insufficient days, with at most one per 7 days.
 
-\subsection*{Performance measures}
-For patients with an event, the event counted as detected on the first alert on or after its onset; detection delay was the number of days from onset to that alert. Primary measures were the percentage of events detected within 7 days of onset (delay $\leq$6 days) and false alerts per 100 patient-months. A false alert was an alert on a day without an ongoing event: before onset in patients with an event, or on any day in patients without one. After a counted false alert, further alerts in the next 7 days were not counted, reflecting a care team that has already responded. Secondary measures were detection of any event by day 83, median detection delay, detection of severe events, the percentage of patients with at least one false alert, the positive predictive value of each patient's first alert, the percentage of monitored patient-days on which the rule had insufficient data, and the percentage of events whose onset fell on such a day. Monitoring of a patient with an event was considered complete at the first true-positive alert.
+\textit{Threshold-independent comparison.} Because a rule's performance depends on its threshold, the main thresholds above were complemented by an operating-curve analysis on one cohort of 20,000 patients. Each rule's threshold was varied over its full useful range (R1, 138--170 mmHg; R2, 131--159 mmHg; R3, 127--155 mmHg; R4, 123--149 mmHg; R5, required rise 0--16 mmHg), and the CUSUM rule was tuned over 84 combinations of $k$ (2.5--10 mmHg), $h$ (5--60 mmHg) and the 3-day floor (125--135 mmHg), retaining its best-performing settings. Rules were then compared by the 7-day detection rate they achieved at fixed false-alert rates of 20, 35, 50, 70 and 100 per 100 patient-months, interpolated along each rule's curve.
 
-\subsection*{Scenarios, replication and software}
-The base case and 27 one-at-a-time or combined sensitivity scenarios (Table~\ref{tab3}, S1 Table) were each run with 20,000 virtual patients. The base case was repeated with five independent seeds, and base-case results are reported as the mean across replicates with the Monte Carlo standard error (MCSE, SD across replicates divided by $\sqrt{5}$). With 20,000 patients the MCSE for a percentage near 50\% from a single run is at most about 0.7 percentage points for event-level measures (about 5,800 events). The simulation was written in Python 3 with NumPy, is vectorized over patients and deterministic for a given seed, and runs all scenarios in under one minute on a laptop. Code and outputs are provided in S1 File and at https://github.com/aryaaupa/tki-bp-alert-sim.
+\subsection*{Performance measures}
+For patients with an event, the event counted as detected on the first alert on or after its onset; detection delay was the number of days from onset to that alert. Primary measures were the percentage of events detected within 7 days of onset (delay $\leq$6 days) and false alerts per 100 patient-months. A false alert was an alert on a day without an ongoing event: before onset in patients with an event, or on any day in patients without one. After a counted false alert, further alerts in the next 7 days were not counted, reflecting a care team that has already responded. Secondary measures were detection of any event by the end of follow-up, median detection delay, detection of severe events, the percentage of patients with at least one false alert, the positive predictive value of each patient's first alert, the percentage of monitored patient-days on which the rule had insufficient data, and the percentage of events whose onset fell on such a day. Monitoring of a patient with an event was considered complete at the first true-positive alert. In the scenarios with treatment after alerts, we also report the percentage of patients treated who would never have had an event without treatment.
+
+\subsection*{Scenarios, probabilistic sensitivity analysis and software}
+The base case and 29 one-at-a-time or combined sensitivity scenarios (Table~\ref{tab3}, S1 Table) were each run with 20,000 virtual patients. The base case was repeated with five independent seeds, and base-case results are reported as the mean across replicates with the Monte Carlo standard error (MCSE, SD across replicates divided by $\sqrt{5}$). With 20,000 patients the MCSE for a percentage near 50\% from a single run is at most about 0.7 percentage points for event-level measures. Adherence was additionally varied from 0.30 to 0.95 in steps of 0.05.
+
+To assess the joint effect of parameter uncertainty, we performed a probabilistic sensitivity analysis of 400 draws, each a cohort of 5,000 patients. In each draw, ten inputs were sampled independently: mean rise (uniform 6--20 mmHg), onset time constant (log-uniform 0.5--21 days), pre-truncation baseline mean (112--124 mmHg), day-to-day SD (4--8 mmHg), device-bias SD (0--5 mmHg), mean adherence (0.45--0.95), adherence half-life (log-uniform 6--52 weeks), outage probability (0--0.05 per day), probability of a dose interruption (0--0.5) and probability of treatment after an alert (0--1). We report the distribution of between-rule differences across draws and the Spearman rank correlation of each input with the outcomes of R3.
+
+The simulation was written in Python 3 with NumPy, is vectorized over patients and deterministic for a given seed, and all analyses run in about 3 minutes on a laptop. Code and outputs are provided in S1 File and at https://github.com/aryaaupa/tki-bp-alert-sim.
 
 \textit{Face validity.} Simulated incidence was compared with published incidence of all-grade and high-grade hypertension for sorafenib~\cite{Wu2008}, axitinib~\cite{Qi2013} and lenvatinib~\cite{Wu2022,Shibutani2025}. This is a check on plausibility, not a calibration target for each drug, because trial grading used office measurements and differing definitions.
 
@@ -115,26 +125,28 @@ The base case and 27 one-at-a-time or combined sensitivity scenarios (Table~\ref
 \centering
 \caption{{\bf Base-case parameters and their sources.}}
 \label{tab1}
-\begin{tabular}{p{2.3in}p{1.6in}p{1.4in}p{1.6in}}
+\begin{tabular}{p{2.3in}p{1.6in}p{1.5in}p{1.5in}}
 \toprule
 Parameter & Base case & Sensitivity range & Source \\
 \midrule
 Cohort size per scenario & 20,000 & 5 base-case replicates & -- \\
 Follow-up & 7 pre-treatment + 84 treatment days & No pre-treatment week & ESH protocol~\cite{Stergiou2021} \\
 Pre-treatment true home SBP & $N(118, 10^2)$, truncated $<$135 & mean 112--124 & Assumption; incidence~\cite{Wu2008} \\
-Plateau SBP rise & $N(10.8, 8.2^2)$ mmHg & mean 6, 15, 20 & \cite{Maitland2009,Kappers2010} \\
-Onset time constant (median) & 0.7 days & 7, 21 days & \cite{Maitland2009} \\
-Day-level variability (SD) & 6 mmHg & 4, 8 & \cite{Satoh2015} \\
+Plateau SBP rise & $N(10.8, 8.2^2)$ mmHg & mean 6--20 & \cite{Maitland2009,Kappers2010} \\
+Onset time constant (median) & 0.7 days & 0.5--21 days & \cite{Maitland2009} \\
+Dosing & Continuous & 4 weeks on/2 off; 7-day interruptions & \cite{Motzer2007} \\
+Treatment after first alert & None & probability 0--1; $N(9.1, 3^2)$ mmHg & \cite{Law2003} \\
+Day-level variability (SD) & 6 mmHg & 4--8 & \cite{Satoh2015} \\
 Reading-level error (SD) & 5 mmHg & -- & \cite{Satoh2015} \\
-Device bias (SD) & 2.5 mmHg & 0, 5 & \cite{Stergiou2018} \\
+Device bias (SD) & 2.5 mmHg & 0--5 & \cite{Stergiou2018} \\
 Protocol & 2 sessions $\times$ 2 readings/day & morning duplicate; 1 reading/day & \cite{Stergiou2021} \\
-Mean session adherence & 0.85 & 0.45, 0.65, 0.95 & Assumption \\
-Adherence half-life & 16 weeks & 6 weeks, none & Assumption \\
-Outage start probability (5-day outage) & 0.02/day & 0, 0.05 & Assumption \\
+Mean session adherence & 0.85 & 0.30--0.95 & Varied (no TKI-specific source) \\
+Adherence half-life & 16 weeks & 6 weeks--none & Varied \\
+Outage start probability (5-day outage) & 0.02/day & 0--0.05 & Varied \\
 Event threshold (true home SBP) & $\geq$135 mmHg & -- & \cite{Whelton2018,Stergiou2021,CTCAE5} \\
 Severe event threshold & $\geq$145 mmHg & -- & \cite{Whelton2018,CTCAE5} \\
-Minimum readings R3, R5 / R4 & 4 / 12 & 1 / 1; 6 / 20 & Assumption \\
-R1 single-reading threshold & 140 mmHg & 150, 160 & \cite{CTCAE5} \\
+Minimum readings R3, R5 / R4 & 4 / 12 & 1 / 1; 6 / 20 & Design choice \\
+Alert thresholds & R1 140; R2--R5 135 mmHg & full operating curves & \cite{CTCAE5,Whelton2018} \\
 \bottomrule
 \end{tabular}
 \begin{flushleft} SBP, systolic blood pressure; ESH, European Society of Hypertension.
@@ -144,7 +156,7 @@ R1 single-reading threshold & 140 mmHg & 150, 160 & \cite{CTCAE5} \\
 
 \section*{Results}
 \subsection*{Simulated cohort}
-In the base case, 28.9\% of virtual patients had an event and 7.8\% a severe event (means of five replicates; MCSE below 0.2 percentage points). For comparison, sorafenib trials report all-grade hypertension in 23.4\% and high-grade in 5.7\%~\cite{Wu2008}. A mean rise of 20 mmHg gave 56.6\% and 26.0\%, within the range reported for lenvatinib (50--70\% and 14--34\%)~\cite{Wu2022,Shibutani2025}, and 15 mmHg gave 40.8\% and 14.1\%, close to axitinib (40.1\% and 13.1\%)~\cite{Qi2013}. Of base-case events, 97.1\% began within the first 7 days of therapy. Patients transmitted a mean of 2.4 readings per day on treatment, and 98.8\% had enough pre-treatment readings for a personal baseline. Example trajectories are shown in Fig~\ref{fig1}.
+In the base case, 28.9\% of virtual patients had an event and 7.8\% a severe event (means of five replicates; MCSE below 0.2 percentage points). For comparison, sorafenib trials report all-grade hypertension in 23.4\% and high-grade in 5.7\%~\cite{Wu2008}. A mean rise of 20 mmHg gave 56.6\% and 26.0\%, within the range reported for lenvatinib (50--70\% and 14--34\%)~\cite{Wu2022,Shibutani2025}, and 15 mmHg gave 40.8\% and 14.1\%, close to axitinib (40.1\% and 13.1\%)~\cite{Qi2013}. Of base-case events, 96.6\% began within the first 7 days of therapy. Patients transmitted a mean of 2.4 readings per day on treatment, and 98.8\% had enough pre-treatment readings for a personal baseline. Example trajectories are shown in Fig~\ref{fig1}.
 
 \begin{figure}[!h]
 \fig{Fig1}
@@ -154,9 +166,9 @@ True home systolic pressure (black), individual readings (dots) and 3-day mean (
 \end{figure}
 
 \subsection*{Base-case comparison}
-Results are summarized in Table~\ref{tab2} and Fig~\ref{fig2}. All rules detected almost every event by day 83 (97.9--100\%), so they differed mainly in speed and false alerts. Single-reading and daily-mean rules (R1, R2) were the fastest, detecting about 98\% of events within 7 days with a median delay of 0 days. They also generated 121--127 false alerts per 100 patient-months; about half of all patients received at least one, and fewer than one in three first alerts was correct. The 3-day mean (R3) lost 3 percentage points of 7-day detection but reduced false alerts by 41\%, to 71 per 100 patient-months, and raised the positive predictive value of the first alert to 44.8\%. The 7-day mean (R4) had the fewest false alerts (35 per 100 patient-months) and the highest positive predictive value (60.8\%) but detected only 81.4\% of events within 7 days, with a median delay of 4 days.
+Results are summarized in Table~\ref{tab2} and Fig~\ref{fig2}. All rules detected almost every event by the end of follow-up (97.9--100\%), so they differed mainly in speed and false alerts. Single-reading and daily-mean rules (R1, R2) were the fastest, detecting about 98\% of events within 7 days with a median delay of 0 days. They also generated 123--127 false alerts per 100 patient-months; more than half of all patients received at least one, and about one in four first alerts was correct. The 3-day mean (R3) lost 3 percentage points of 7-day detection but reduced false alerts by 42\%, to 71 per 100 patient-months, and raised the positive predictive value of the first alert to 43.2\%. The 7-day mean (R4) had the fewest false alerts (34 per 100 patient-months) and the highest positive predictive value (60.0\%) but detected only 81.7\% of events within 7 days, with a median delay of 4 days.
 
-Requiring a 10-mmHg rise above the personal baseline (R5) reduced false alerts relative to R3 (61 vs 71 per 100 patient-months) at a cost of 8 percentage points of 7-day detection, because patients whose pressure rose by less than 10 mmHg to just above 135 mmHg were detected late or not at all. The CUSUM rule (R6) offered no advantage: its detection matched R5, while its false-alert rate matched the single-reading rules. Adding a 160-mmHg single-reading safety net to R5 (R7) restored detection of severe events to 100\% without measurably increasing false alerts.
+Requiring a 10-mmHg rise above the personal baseline (R5) reduced false alerts relative to R3 (60 vs 71 per 100 patient-months) at a cost of 8 percentage points of 7-day detection, because patients whose pressure rose by less than 10 mmHg to just above 135 mmHg were detected late or not at all. The CUSUM rule (R6) had the detection of R5 and the false-alert rate of the single-reading rules. Adding a 160-mmHg single-reading safety net to R5 (R7) restored detection of severe events to 100\% without measurably increasing false alerts.
 
 \begin{table}[!ht]
 \begin{adjustwidth}{-2.25in}{0in}
@@ -167,7 +179,7 @@ Requiring a 10-mmHg rise above the personal baseline (R5) reduced false alerts r
 \toprule
 Rule & \makecell{Detected\\$\leq$7 d (\%)} & \makecell{Median\\delay (d)} & \makecell{Severe events\\detected (\%)} & \makecell{False alerts per\\100 pt-months} & \makecell{Patients with\\$\geq$1 false alert (\%)} & \makecell{PPV of first\\alert (\%)} & \makecell{Insufficient\\days (\%)} \\
 \midrule
-\csname @@input\endcsname ../tables/table2.tex 
+\csname @@input\endcsname ../tables/table2.tex
 \bottomrule
 \end{tabular}
 \begin{flushleft} Values are means of five replicates of 20,000 virtual patients, with the Monte Carlo standard error in parentheses. Delay is from event onset to the first alert. PPV, positive predictive value; pt-months, patient-months.
@@ -178,38 +190,67 @@ Rule & \makecell{Detected\\$\leq$7 d (\%)} & \makecell{Median\\delay (d)} & \mak
 \begin{figure}[!h]
 \fig{Fig2}
 \caption{{\bf Detection speed against false-alert burden in the base case.}
-Each point is one alert rule (mean of five replicates; error bars, 95\% Monte Carlo intervals, mostly smaller than the markers). Rules towards the upper left are better.}
+Each point is one alert rule at its main threshold (mean of five replicates; error bars, 95\% Monte Carlo intervals, mostly smaller than the markers). Rules towards the upper left are better.}
 \label{fig2}
 \end{figure}
 
-\subsection*{Missing data and adherence}
-Under the base-case protocol, single-reading and daily rules had no data on 21.2\% of monitored patient-days, and 14.1\% of events began on such a day (Table~\ref{tab2}). Pooling readings over 3 days reduced the share of insufficient days to 11.9\%. As adherence fell, the rules diverged (Fig~\ref{fig3}). At a mean adherence of 45\%, R1 and R3 still detected essentially all events by day 83, but R4 detected 89.8\% and R5 86.3\%, and 48.2\% of events began on a day when R4 had insufficient data. Adding the safety net (R7) recovered 6 points of sensitivity over R5.
+\subsection*{Comparison at matched false-alert rates}
+Varying each rule's threshold traced its operating curve (Fig~\ref{fig5}). Between 10 and 150 false alerts per 100 patient-months, the 3-day mean lay above every other rule; below about 10, R3 and R4 were indistinguishable. At each fixed false-alert rate in Table~\ref{tab4}, R3 detected 1.2--2.0 percentage points more events within 7 days than the best alternative and up to 18 points more than the worst; for example, at 35 false alerts per 100 patient-months, R3 detected 83.5\% against 80.5\% for a single-reading threshold of about 148 mmHg and 81.7\% for the 7-day mean at 135 mmHg. Tuning did not rescue the CUSUM rule: its best settings across 84 combinations detected 90.7\% at 70 false alerts per 100 patient-months, against 94.5\% for R3. Lowering the personal-baseline requirement of R5 moved it toward R3 but not above it. The base-case thresholds therefore did not favour R3; rather, R3 placed its detections on the most efficient curve, and its main threshold of 135 mmHg corresponds to a point near the knee of that curve.
 
-Removing the minimum-data rule (``no minimum-data rule'' in Table~\ref{tab3}) made R4 faster (87.1\% vs 81.3\% within 7 days) but increased its false alerts by 27\% (44 vs 35 per 100 patient-months), because means from a few readings are noisier. Stricter requirements (6 and 20 readings) had the opposite effect; with R4, 57.4\% of patient-days became insufficient.
+\begin{figure}[!h]
+\fig{Fig5}
+\caption{{\bf Operating curves.}
+Percentage of events detected within 7 days against false alerts per 100 patient-months as each rule's threshold is varied (one cohort of 20,000 virtual patients). For CUSUM (R6), the curve joins the best of 84 settings of $k$, $h$ and the 3-day floor. Points mark the main thresholds used elsewhere in the paper.}
+\label{fig5}
+\end{figure}
+
+\begin{table}[!ht]
+\begin{adjustwidth}{-2.25in}{0in}
+\centering
+\caption{{\bf Events detected within 7 days (\%) at matched false-alert rates.}}
+\label{tab4}
+\begin{tabular}{lcccccc}
+\toprule
+\makecell{False alerts per\\100 pt-months} & R1 single & R2 daily & R3 3-day & R4 7-day & R5 personal & R6 CUSUM (tuned) \\
+\midrule
+\csname @@input\endcsname ../tables/table4.tex
+\bottomrule
+\end{tabular}
+\begin{flushleft} Each rule's threshold was varied over its range and the detection rate at each false-alert rate was interpolated along its curve. Dashes: rate outside the range the rule reaches.
+\end{flushleft}
+\end{adjustwidth}
+\end{table}
+
+\subsection*{Missing data and adherence}
+Under the base-case protocol, single-reading and daily rules had no data on 21.2\% of monitored patient-days, and 13.3\% of events began on such a day. Pooling readings over 3 days reduced the share of insufficient days to 11.9\%. As adherence fell, the rules diverged (Fig~\ref{fig3}). R3 needed a mean adherence of about 0.60 (1.7 readings per patient-day on treatment) to detect at least 90\% of events within 7 days, and R1 about 0.45; R4 did not reach 90\% at any adherence. At a mean adherence of 0.45, R1 and R3 still detected essentially all events by the end of follow-up, but R4 detected 89.6\% and R5 86.3\%, and 48.6\% of events began on a day when R4 had insufficient data. Adding the safety net (R7) recovered 6 points of sensitivity over R5.
+
+Removing the minimum-data rule (``no minimum-data rule'' in Table~\ref{tab3}) made R4 faster (86.8\% vs 81.4\% within 7 days) but increased its false alerts by 28\% (44 vs 34 per 100 patient-months), because means from a few readings are noisier. Stricter requirements (6 and 20 readings) had the opposite effect; with R4, 57.3\% of patient-days became insufficient.
 
 \begin{figure}[!h]
 \fig{Fig3}
 \caption{{\bf Effect of adherence.}
-(A) Percentage of events detected by day 83 and (B) percentage of events whose onset fell on a day on which the rule had insufficient data, by mean session adherence at the start of therapy. Each point is one scenario of 20,000 virtual patients.}
+(A) Percentage of events detected within 7 days and (B) percentage of events whose onset fell on a day on which the rule had insufficient data, by mean session adherence at the start of therapy. The dotted line marks 90\%. Each point is one cohort of 20,000 virtual patients.}
 \label{fig3}
 \end{figure}
 
 \subsection*{Sensitivity analyses}
-Results across scenarios are shown in Fig~\ref{fig4} and Table~\ref{tab3}; all scenarios are in S1 Table. In every scenario in which all rules could operate, R4 had the fewest false alerts and R1, R2 and R6 the most. Four findings stood out.
+Results across scenarios are shown in Fig~\ref{fig4} and Table~\ref{tab3}; all scenarios are in S1 Table. In every scenario in which all rules could operate, R4 had the fewest false alerts and R1, R2 and R6 the most.
 
-First, the measurement protocol has to match the rule. With a morning duplicate only, R4 detected 59\% of events within 7 days (vs 81\% with morning and evening duplicates), while R3 was affected much less (91\% vs 94\%). With a single reading per day, R3, R4 and R5 could never reach their minimum number of readings and produced no alerts at all; every day was flagged as insufficient.
+\textit{Measurement protocol.} With a morning duplicate only, R4 detected 56.5\% of events within 7 days (vs 81.4\% with morning and evening duplicates), while R3 was affected much less (90.1\% vs 94.6\%). With a single reading per day, R3, R4 and R5 could never reach their minimum number of readings and produced no alerts at all; every day was flagged as insufficient.
 
-Second, personal-baseline rules require a pre-treatment week. When the baseline had to be estimated from the first 3 days of treatment, during which most of the rise had already occurred, R5 detected 63.9\% of events and R6 52.2\%, whereas the population-threshold rules were unaffected.
+\textit{Pre-treatment baseline.} When the baseline had to be estimated from the first 3 days of treatment, during which most of the rise had already occurred, R5 detected 76.9\% of events (32.5\% within 7 days) and R6 68.5\%, whereas the population-threshold rules were unaffected.
 
-Third, slower onset reduced the positive predictive value of every rule, because more of each patient's follow-up occurred before onset while pressure was rising toward the threshold. With a median onset time constant of 21 days, the first R1 alert was correct in 5.5\% of patients and the first R3 alert in 14.4\%. Greater day-to-day variability (SD 8 mmHg) increased false alerts by 12--29\%, depending on the rule.
+\textit{Onset, schedule and interruptions.} Slower onset reduced the positive predictive value of every rule, because more follow-up occurred while pressure was rising toward the threshold. With a median onset time constant of 21 days, the first R1 alert was correct in 4.9\% of patients and the first R3 alert in 13.8\%. Under the sunitinib 4-weeks-on, 2-weeks-off schedule with a 15-mmHg rise, R3 detected 95.5\% of events within 7 days with 60 false alerts per 100 patient-months, against 97.9\% and 111 for R1 and 83.3\% and 28 for R4. Unplanned 7-day interruptions in 30\% of patients changed no result by more than 1.5 percentage points or 2 false alerts per 100 patient-months, because almost all events had begun before day 14.
 
-Fourth, combined poor engagement (mean adherence 65\% with a 6-week half-life, 5\% daily outage probability and a morning-only protocol; 0.5 readings per patient-day) degraded all rules. R3 still detected 98.7\% of events by day 83 but only 70.8\% within 7 days; R4 detected 43.3\%. Between 72\% and 97\% of patient-days were insufficient for a decision, depending on the rule.
+\textit{Treatment after alerts.} When every first alert led to antihypertensive treatment, false alerts fell for all rules (R3, 24 per 100 patient-months), because treated patients' pressure moved away from the threshold, and 7-day detection changed by less than 2.5 percentage points. The rules differed sharply in who was treated: 46.4\% of all patients were treated under R1 without ever having an event in the absence of treatment, against 31.1\% under R3 and 17.4\% under R4. Early treatment after a false alert prevented 5.7\% of events under R1 and 2.4\% under R3.
 
-Raising the single-reading threshold traded speed for quiet: at 150 mmHg, R1 detected 71.4\% of events within 7 days with 20 false alerts per 100 patient-months, and at 160 mmHg 63.8\% of events overall (but 99.0\% of severe events) with 0.8 false alerts.
+\textit{Variability and device error.} Greater day-to-day variability (SD 8 mmHg) increased false alerts by 12--29\%, depending on the rule, and a device-bias SD of 5 mmHg reduced 7-day detection by 1--6 percentage points.
+
+\textit{Combined poor engagement.} With mean adherence 0.65, a 6-week adherence half-life, a 5\% daily outage probability and a morning-only protocol (0.5 readings per patient-day), R3 still detected 98.6\% of events by the end of follow-up but only 69.1\% within 7 days, and R4 detected 41.6\% overall. Between 72\% and 97\% of patient-days were insufficient for a decision, depending on the rule.
 
 \begin{figure}[!h]
 \fig{Fig4}
-\caption{{\bf Sensitivity analyses.}
+\caption{{\bf One-at-a-time sensitivity analyses.}
 (A) Percentage of events detected within 7 days of onset and (B) false alerts per 100 patient-months for each rule (columns) and scenario (rows). Each cell is one scenario of 20,000 virtual patients. Rules R3--R5 never alert with one reading per day because they cannot reach their minimum number of readings.}
 \label{fig4}
 \end{figure}
@@ -224,7 +265,7 @@ Raising the single-reading threshold traded speed for quiet: at 150 mmHg, R1 det
 \toprule
 Scenario & R1 & R2 & R3 & R4 & R5 & R6 & R7 \\
 \midrule
-\csname @@input\endcsname ../tables/table3.tex 
+\csname @@input\endcsname ../tables/table3.tex
 \bottomrule
 \end{tabular}
 \begin{flushleft} Each row is a single scenario of 20,000 virtual patients; one parameter was changed from the base case unless stated. Combined poor engagement: mean adherence 0.65, adherence half-life 6 weeks, outage probability 0.05 per day and morning duplicate only.
@@ -232,28 +273,38 @@ Scenario & R1 & R2 & R3 & R4 & R5 & R6 & R7 \\
 \end{adjustwidth}
 \end{table}
 
+\subsection*{Probabilistic sensitivity analysis}
+Across 400 joint draws of all uncertain inputs, event incidence ranged from 14.8\% to 60.6\% (5th--95th percentile), spanning the incidences reported for VEGF-targeted TKIs. The comparison between rules was stable (Fig~\ref{fig6}A). In every draw, R3 produced fewer false alerts than R1 (median ratio 0.59; 5th--95th percentile 0.48--0.67), at a median cost of 3.2 percentage points of 7-day detection (0.1--6.9). In every draw, R3 detected more events within 7 days than R4, by a median of 18.4 points (10.7--31.2), with 2.4 times as many false alerts (1.9--3.4). The absolute performance of R3 varied more: its 7-day detection had a median of 89.2\% (78.5--95.9\%). It depended mainly on adherence (Spearman $\rho=0.47$), device bias ($-0.45$), onset speed ($-0.44$) and transmission outages ($-0.32$), and its false-alert rate on the size of the rise (0.52), treatment after alerts ($-0.49$), baseline pressure (0.41) and day-to-day variability (0.40) (Fig~\ref{fig6}B). Dose interruptions had no material effect.
+
+\begin{figure}[!h]
+\fig{Fig6}
+\caption{{\bf Probabilistic sensitivity analysis.}
+(A) For each of 400 joint parameter draws (5,000 virtual patients each), the difference in 7-day detection and the ratio of false-alert rates between R3 and R1 (grey) or R4 (green). Points in the lower left (R1) and upper right (R4) quadrants mean that R3 trades a little speed for fewer false alerts, or a few false alerts for much faster detection. (B) Spearman rank correlation of each input with R3's 7-day detection and false-alert rate.}
+\label{fig6}
+\end{figure}
+
 \section*{Discussion}
-In this simulation of patients starting a VEGF-targeted TKI, the choice of home blood-pressure alert rule changed the number of false alerts several-fold but changed whether an event was eventually detected very little. Rules that react to single readings are fast but alert half of all patients at least once without an ongoing event. A 3-day mean with a minimum of four readings kept 94\% of detections within a week while reducing false alerts by about 40\%, and its performance was the most stable across the scenarios we examined. Longer averaging windows and personal-baseline rules reduced false alerts further but were slower and depended heavily on adherence and on a pre-treatment measurement week.
+In this simulation of patients starting a VEGF-targeted TKI, the choice of home blood-pressure alert rule changed the number of false alerts several-fold but changed whether an event was eventually detected very little. A 3-day mean with a minimum of four readings detected 95\% of events within a week with 42\% fewer false alerts than a single-reading rule. This advantage was not an artefact of the chosen thresholds: when every rule's threshold was varied, the 3-day mean detected the most events at every false-alert rate from 10 to 150 per 100 patient-months, including against a tuned CUSUM rule, and it kept its position relative to the single-reading and 7-day rules in all 400 joint parameter draws.
 
-Because the TKI-associated rise is largest in the first days of therapy~\cite{Maitland2009,Kappers2010}, detection speed matters most in the first week, when 97\% of simulated events began. In this setting a 7-day mean is too slow: by construction it needs most of a week of elevated readings before it crosses the threshold, and it needs 12 readings, which many patients will not provide. Conversely, during long periods without a rise, as in patients whose pressure was already close to 135 mmHg, single-reading rules mainly report measurement noise. The positive predictive value of the first alert was below 50\% for all rules except the 7-day mean, which means that in practice any rule should trigger a structured re-measurement or a review of the recent trend rather than an immediate change in treatment.
+Because the TKI-associated rise is largest in the first days of therapy~\cite{Maitland2009,Kappers2010}, detection speed matters most in the first week, when 97\% of simulated events began. In this setting a 7-day mean is too slow: it needs most of a week of elevated readings before it crosses the threshold, and it needs 12 readings, which many patients will not provide. Conversely, during long periods without a rise, as in patients whose pressure was already close to 135 mmHg, single-reading rules mainly report measurement noise. The positive predictive value of the first alert was below 50\% for every rule except the 7-day mean, so in practice an alert should trigger a structured re-measurement or a review of the recent trend rather than an immediate change in treatment. Where alerts do lead directly to treatment, the rule determines how many patients are treated without need: in our simulation nearly half of all patients under the single-reading rule, and a third under the 3-day mean.
 
-The most practical result is that a monitoring system should distinguish ``no alert'' from ``not enough data''. Even with good adherence, 12--22\% of monitored days had too few readings for a decision, and up to half of events began on such days when adherence was low. Reporting these days explicitly, and prompting the patient or team when they accumulate, makes the absence of an alert interpretable. The minimum-data requirement must also be set for the protocol in use: a requirement suited to four readings a day silently disables a rule when patients measure once a day. Finally, rules based on the patient's own baseline are only usable if that baseline is measured before the first dose, which supports starting home monitoring at least a week before therapy, as general home-monitoring protocols already recommend~\cite{Stergiou2021}.
+The most practical result is that a monitoring system should distinguish ``no alert'' from ``not enough data''. Even with good adherence, 12--22\% of monitored days had too few readings for a decision, and up to half of events began on such days when adherence was low. Reporting these days explicitly, and prompting the patient or team when they accumulate, makes the absence of an alert interpretable. The minimum-data requirement must be set for the protocol in use: a requirement suited to four readings a day silently disables a rule when patients measure once a day. Our adherence analysis gives a concrete target for a prospective study: a mean of about 1.7 readings per patient-day keeps a 3-day rule above 90\% detection within a week. Finally, rules based on the patient's own baseline are only usable if that baseline is measured before the first dose, which supports starting home monitoring at least a week before therapy, as general home-monitoring protocols already recommend~\cite{Stergiou2021}.
 
-This study has limitations. It is a simulation, and its results are conditional on the assumed data-generating mechanism. The rise and its kinetics were based on a single ambulatory study of sorafenib~\cite{Maitland2009} and one of sunitinib~\cite{Kappers2010}; we did not model dose interruptions, dose reductions or the start of antihypertensive treatment, all of which change blood pressure during therapy. Variability parameters came from a general population cohort~\cite{Satoh2015}, and adherence and data loss had no cancer-specific source; we addressed this by varying them widely, and conclusions about adherence should be read as scenarios rather than predictions. Missing readings were assumed to be unrelated to blood pressure, whereas patients who feel unwell may measure more or less often. The event was defined on true home pressure; we did not model the clinical consequences of a missed or delayed alert, the cost of a false alert or the response of the care team, so the trade-off between the rules must ultimately be judged clinically. Some alerts counted as false occurred in patients with true pressure just below 135 mmHg and might be considered clinically reasonable. Finally, the rules were evaluated on systolic pressure only.
+This study has limitations. It is a simulation, and absolute detection rates and false-alert rates depend on the assumed data-generating mechanism; the probabilistic sensitivity analysis shows that the ranking of the rules is robust to the uncertain inputs, but absolute performance, particularly of R3, depends on adherence and onset speed. The size and kinetics of the rise were based on one ambulatory study of sorafenib~\cite{Maitland2009} and one of sunitinib~\cite{Kappers2010}. Variability parameters came from a general-population cohort~\cite{Satoh2015}, and we found no published estimate of home-monitoring adherence during TKI therapy, which we addressed by varying it widely and estimating the adherence each rule requires. Missing readings were assumed to be unrelated to blood pressure, whereas patients who feel unwell may measure more or less often. We modelled antihypertensive treatment as a fixed effect starting 3 days after an alert and did not model dose reductions, titration, the cost of a false alert or the clinical consequences of a delayed alert, so the final trade-off between the rules must be judged clinically. Some alerts counted as false occurred in patients with true pressure just below 135 mmHg and might be considered clinically reasonable. Finally, the rules were evaluated on systolic pressure only.
 
-Within these limits, the simulation suggests a concrete starting design for a prospective study of home monitoring during VEGF-targeted TKI therapy: a validated upper-arm device, a pre-treatment week of duplicate morning and evening readings, a 3-day mean threshold of 135 mmHg with a minimum of four readings, a single-reading safety net at 160 mmHg, and an explicit insufficient-data state. A prospective study could then estimate the real-world variability, adherence and response to alerts that this simulation had to assume.
+Within these limits, the simulation suggests a concrete starting design for a prospective study of home monitoring during VEGF-targeted TKI therapy: a validated upper-arm device, a pre-treatment week of duplicate morning and evening readings, a 3-day mean threshold of 135 mmHg with a minimum of four readings, a single-reading safety net at 160 mmHg, an explicit insufficient-data state, and an adherence target of about two readings per day. A prospective study could then measure the real-world variability, adherence and response to alerts that this simulation had to assume, and the open-source code allows the analysis to be repeated with those values.
 
 \section*{Conclusion}
-For home blood-pressure monitoring during VEGF-targeted TKI therapy, a 3-day averaged rule with a minimum-data requirement offered the best balance of speed and false alerts across a wide range of assumptions. Single-reading rules were fast but noisy, 7-day rules were too slow for a toxicity that develops within days, and personal-baseline rules required a pre-treatment measurement week. Every monitoring system should report when it does not have enough data to decide.
+For home blood-pressure monitoring during VEGF-targeted TKI therapy, a 3-day averaged rule with a minimum-data requirement offered the best balance of detection speed and false alerts over the clinically relevant range of false-alert rates and across all joint parameter draws. Single-reading rules were fast but noisy, 7-day rules were too slow for a toxicity that develops within days, and personal-baseline rules required a pre-treatment measurement week. Every monitoring system should report when it does not have enough data to decide.
 
 \section*{Supporting information}
 \paragraph*{S1 Table.}
 \label{S1_Table}
-{\bf Results for all scenarios and rules.} All performance measures for the base case, five replicates and 27 sensitivity scenarios (CSV).
+{\bf Results for all scenarios and rules.} All performance measures for the base case, five replicates and 29 sensitivity scenarios (CSV).
 
 \paragraph*{S1 File.}
 \label{S1_File}
-{\bf Simulation code and outputs.} Python source code, scenario definitions, the complete results file and a script that reproduces all tables and figures (ZIP).
+{\bf Simulation code and outputs.} Python source code, scenario definitions, the operating-curve, adherence and probabilistic sensitivity analyses, complete results and a script that reproduces all tables and figures (ZIP).
 
 \nolinenumbers
 
@@ -348,6 +399,16 @@ National Cancer Institute.
 Page ES.
 \newblock Continuous inspection schemes.
 \newblock Biometrika. 1954;41(1--2):100--115. doi:10.1093/biomet/41.1-2.100.
+
+\bibitem{Motzer2007}
+Motzer RJ, Hutson TE, Tomczak P, Michaelson MD, Bukowski RM, Rixe O, et al.
+\newblock Sunitinib versus interferon alfa in metastatic renal-cell carcinoma.
+\newblock N Engl J Med. 2007;356(2):115--124. doi:10.1056/NEJMoa065044.
+
+\bibitem{Law2003}
+Law MR, Wald NJ, Morris JK, Jordan RE.
+\newblock Value of low dose combination treatment with blood pressure lowering drugs: analysis of 354 randomised trials.
+\newblock BMJ. 2003;326(7404):1427. doi:10.1136/bmj.326.7404.1427.
 
 \end{thebibliography}
 
